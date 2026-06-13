@@ -1,0 +1,580 @@
+<div class="employee-dashboard">
+
+  <!-- Header -->
+
+  <div class="top-banner">
+    <div class="banner-left">
+      <div class="banner-icon">✈</div>
+      <div>
+        <h1>Employee Travel Portal</h1>
+        <p>Welcome, {{ loggedInUser?.firstName }} {{ loggedInUser?.lastName }}</p>
+      </div>
+    </div>
+    <div class="banner-right">
+      <button
+        class="toggle-btn"
+        (click)="toggleView()"
+      >
+        {{ showRequestList ? '📝 New Request' : '📋 My Requests' }}
+      </button>
+      <button class="logout-btn" (click)="logout()">
+        Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistics -->
+
+  <div class="stats-container">
+
+    <div class="stat-card total-card">
+      <div class="stat-icon">📁</div>
+      <h2>{{ getTotalRequests() }}</h2>
+      <p>Total Requests</p>
+    </div>
+
+    <div class="stat-card pending-card">
+      <div class="stat-icon">⏳</div>
+      <h2>{{ getPendingRequests() }}</h2>
+      <p>Pending</p>
+    </div>
+
+    <div class="stat-card approved-card">
+      <div class="stat-icon">✅</div>
+      <h2>{{ getApprovedRequests() }}</h2>
+      <p>Approved</p>
+    </div>
+
+    <div class="stat-card rejected-card">
+      <div class="stat-icon">❌</div>
+      <h2>{{ getRejectedRequests() }}</h2>
+      <p>Rejected</p>
+    </div>
+
+  </div>
+
+  <!-- Travel Request Form -->
+
+  <div class="form-card" *ngIf="!showRequestList">
+
+    <div class="form-header">
+      <h2>
+        {{ isEditMode ? '✏️ Update Travel Request' : '✈ Create Travel Request' }}
+      </h2>
+      <p>Fill in the details below to submit your travel request</p>
+    </div>
+
+    <!-- Section 1: Employee Info -->
+
+    <div class="section-title">
+      <span class="section-number">1</span>
+      Employee Information
+    </div>
+
+    <div class="form-grid">
+
+      <div class="input-group">
+        <label>Employee ID</label>
+        <input
+          type="text"
+          [(ngModel)]="requestForm.employeeId"
+          readonly
+        />
+      </div>
+
+      <div class="input-group">
+        <label>Employee Name</label>
+        <input
+          type="text"
+          [(ngModel)]="requestForm.employeeName"
+          readonly
+        />
+      </div>
+
+      <div class="input-group">
+        <label>Department</label>
+        <input
+          type="text"
+          [(ngModel)]="requestForm.department"
+          readonly
+        />
+      </div>
+
+      <div class="input-group">
+        <label>Manager Name</label>
+        <input
+          type="text"
+          [(ngModel)]="requestForm.managerName"
+          readonly
+        />
+      </div>
+
+      <div class="input-group">
+        <label>Project Name</label>
+        <select [(ngModel)]="requestForm.projectName">
+          <option value="">Select Project</option>
+          <option value="Project Phoenix">🔥 Project Phoenix</option>
+          <option value="Project Nexus">🔗 Project Nexus</option>
+          <option value="Project Orion">⭐ Project Orion</option>
+          <option value="Project Titan">🏔 Project Titan</option>
+        </select>
+      </div>
+
+    </div>
+
+    <!-- Section 2: Travel Info -->
+
+    <div class="section-title">
+      <span class="section-number">2</span>
+      Travel Information
+    </div>
+
+    <div class="form-grid">
+
+      <div class="input-group">
+        <label>Booking Type</label>
+        <select [(ngModel)]="requestForm.bookingType">
+          <option value="">Select Booking Type</option>
+          <option value="Flight">✈ Flight Only</option>
+          <option value="Hotel">🏨 Hotel Only</option>
+          <option value="Both">✈🏨 Flight + Hotel</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label>Travel Type</label>
+        <select [(ngModel)]="requestForm.travelType">
+          <option value="">Select Travel Type</option>
+          <option value="Domestic">🇮🇳 Domestic</option>
+          <option value="International">🌍 International</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label>Travel Date</label>
+        <input
+          type="date"
+          [(ngModel)]="requestForm.travelDate"
+        />
+      </div>
+
+      <div class="input-group">
+        <label>Days Of Stay</label>
+        <input
+          type="number"
+          placeholder="Enter number of days"
+          [(ngModel)]="requestForm.daysOfStay"
+          min="1"
+        />
+      </div>
+
+      <div class="input-group">
+        <label>Aadhar Number</label>
+        <input
+          type="text"
+          placeholder="Enter 12 digit Aadhar number"
+          [(ngModel)]="requestForm.aadharNumber"
+          maxlength="12"
+        />
+      </div>
+
+      <div
+        class="input-group"
+        *ngIf="requestForm.travelType === 'International'"
+      >
+        <label>Passport Number</label>
+        <input
+          type="text"
+          placeholder="Example: A1234567"
+          [(ngModel)]="requestForm.passportNumber"
+          maxlength="8"
+        />
+      </div>
+
+      <div class="input-group">
+        <label>Meal Required</label>
+        <select [(ngModel)]="requestForm.mealRequired">
+          <option value="">Select Meal</option>
+          <option value="Lunch">🍱 Lunch</option>
+          <option value="Dinner">🍽 Dinner</option>
+          <option value="Both">🍱🍽 Both</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label>Meal Preference</label>
+        <select [(ngModel)]="requestForm.mealPreference">
+          <option value="">Select Preference</option>
+          <option value="Veg">🥗 Veg</option>
+          <option value="Non-Veg">🍗 Non-Veg</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="input-group full-width">
+      <label>Reason For Travel</label>
+      <textarea
+        rows="4"
+        placeholder="Describe the purpose of your travel..."
+        [(ngModel)]="requestForm.reasonForTravel"
+      ></textarea>
+    </div>
+
+    <!-- Section 3: Document Upload -->
+
+    <div class="section-title">
+      <span class="section-number">3</span>
+      Document Upload
+    </div>
+
+    <div
+      class="upload-grid"
+      *ngIf="requestForm.travelType === 'Domestic'"
+    >
+      <div class="upload-card">
+        <div class="upload-icon">🪪</div>
+        <div class="upload-info">
+          <h4>Aadhar Card</h4>
+          <p>Upload your Aadhar card (PDF or Image)</p>
+        </div>
+        <label class="upload-btn">
+          {{ aadharFile ? '✅ ' + aadharFile.name : '📎 Choose File' }}
+          <input
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png"
+            (change)="onAadharFileChange($event)"
+            hidden
+          />
+        </label>
+      </div>
+    </div>
+
+    <div
+      class="upload-grid"
+      *ngIf="requestForm.travelType === 'International'"
+    >
+      <div class="upload-card">
+        <div class="upload-icon">🪪</div>
+        <div class="upload-info">
+          <h4>Aadhar Card</h4>
+          <p>Upload your Aadhar card (PDF or Image)</p>
+        </div>
+        <label class="upload-btn">
+          {{ aadharFile ? '✅ ' + aadharFile.name : '📎 Choose File' }}
+          <input
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png"
+            (change)="onAadharFileChange($event)"
+            hidden
+          />
+        </label>
+      </div>
+
+      <div class="upload-card">
+        <div class="upload-icon">🪪</div>
+        <div class="upload-info">
+          <h4>PAN Card</h4>
+          <p>Upload your PAN card (PDF or Image)</p>
+        </div>
+        <label class="upload-btn">
+          {{ panFile ? '✅ ' + panFile.name : '📎 Choose File' }}
+          <input
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png"
+            (change)="onPanFileChange($event)"
+            hidden
+          />
+        </label>
+      </div>
+
+      <div class="upload-card">
+        <div class="upload-icon">📘</div>
+        <div class="upload-info">
+          <h4>Passport</h4>
+          <p>Upload your Passport (PDF or Image)</p>
+        </div>
+        <label class="upload-btn">
+          {{ passportFile ? '✅ ' + passportFile.name : '📎 Choose File' }}
+          <input
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png"
+            (change)="onPassportFileChange($event)"
+            hidden
+          />
+        </label>
+      </div>
+    </div>
+
+    <div
+      class="upload-placeholder"
+      *ngIf="!requestForm.travelType"
+    >
+      <span>📂</span>
+      <p>Select Travel Type above to see document upload options</p>
+    </div>
+
+    <div class="button-group">
+      <button
+        class="save-btn"
+        *ngIf="!isEditMode"
+        (click)="createRequest()"
+      >
+        ✈ Submit Request
+      </button>
+      <button
+        class="update-btn"
+        *ngIf="isEditMode"
+        (click)="updateRequest()"
+      >
+        ✔ Update Request
+      </button>
+      <button
+        class="cancel-btn"
+        *ngIf="isEditMode"
+        (click)="cancelEdit()"
+      >
+        ✖ Cancel
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Request List -->
+
+  <div class="table-card" *ngIf="showRequestList">
+
+    <div class="table-header">
+      <h2>📋 My Travel Requests</h2>
+      <input
+        type="text"
+        placeholder="🔍 Search requests..."
+        [(ngModel)]="searchText"
+        (input)="searchRequests()"
+      />
+    </div>
+
+    <div *ngIf="loading" class="loading">
+      Loading Requests...
+    </div>
+
+    <table *ngIf="!loading">
+
+      <thead>
+        <tr>
+          <th>Request ID</th>
+          <th>Project</th>
+          <th>Booking</th>
+          <th>Travel Type</th>
+          <th>Travel Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let request of filteredRequests">
+
+          <td>
+            <span class="id-badge">
+              {{ request.requestId }}
+            </span>
+          </td>
+
+          <td>{{ request.projectName }}</td>
+
+          <td>{{ request.bookingType }}</td>
+
+          <td>{{ request.travelType }}</td>
+
+          <td>{{ request.travelDate | date: 'dd/MM/yyyy' }}</td>
+
+          <td>
+            <span
+              class="status-badge"
+              [ngClass]="{
+                'status-pending': request.status?.includes('Pending'),
+                'status-approved': request.status?.includes('Approved'),
+                'status-rejected': request.status === 'Rejected',
+                'status-returned': request.status?.includes('Returned'),
+                'status-completed': request.status === 'Completed',
+                'status-arranged': request.status === 'Travel Arranged'
+              }"
+            >
+              {{ request.status }}
+            </span>
+          </td>
+
+          <td>
+            <div class="action-buttons">
+
+              <button
+                class="view-btn"
+                (click)="openDetail(request)"
+              >
+                👁 View
+              </button>
+
+              <button
+                class="edit-btn"
+                *ngIf="canEdit(request)"
+                (click)="editRequest(request)"
+              >
+                ✏️ Edit
+              </button>
+
+              <button
+                class="delete-btn"
+                *ngIf="canDelete(request)"
+                (click)="deleteRequest(request._id)"
+              >
+                🗑 Delete
+              </button>
+
+              <span
+                *ngIf="!canEdit(request) && !canDelete(request)"
+                class="no-action"
+              >
+              </span>
+
+            </div>
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <!-- Detail Modal -->
+
+  <div
+    class="modal-overlay"
+    *ngIf="showDetailModal"
+    (click)="closeDetail()"
+  >
+
+    <div
+      class="modal-card"
+      (click)="$event.stopPropagation()"
+    >
+
+      <div class="modal-header">
+        <div>
+          <h2>Request Details</h2>
+          <p>{{ selectedRequest?.requestId }}</p>
+        </div>
+        <button class="close-btn" (click)="closeDetail()">
+          ✖
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="detail-section">
+          <h3>📊 Current Status</h3>
+          <span
+            class="status-badge-large"
+            [ngClass]="{
+              'status-pending': selectedRequest?.status?.includes('Pending'),
+              'status-approved': selectedRequest?.status?.includes('Approved'),
+              'status-rejected': selectedRequest?.status === 'Rejected',
+              'status-returned': selectedRequest?.status?.includes('Returned'),
+              'status-completed': selectedRequest?.status === 'Completed',
+              'status-arranged': selectedRequest?.status === 'Travel Arranged'
+            }"
+          >
+            {{ selectedRequest?.status }}
+          </span>
+        </div>
+
+        <div class="detail-section">
+          <h3>✈ Travel Information</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>Project Name</label>
+              <span>{{ selectedRequest?.projectName }}</span>
+            </div>
+            <div class="detail-item">
+              <label>Booking Type</label>
+              <span>{{ selectedRequest?.bookingType }}</span>
+            </div>
+            <div class="detail-item">
+              <label>Travel Type</label>
+              <span>{{ selectedRequest?.travelType }}</span>
+            </div>
+            <div class="detail-item">
+              <label>Travel Date</label>
+              <span>{{ selectedRequest?.travelDate | date: 'dd/MM/yyyy' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="detail-section"
+          *ngIf="getManagerComments(selectedRequest).length > 0"
+        >
+          <h3>💬 Manager Comments</h3>
+          <div class="comments-list">
+            <div
+              class="comment-item manager-comment"
+              *ngFor="let c of getManagerComments(selectedRequest)"
+            >
+              <div class="comment-header">
+                <span class="comment-by">{{ c.commentedBy }}</span>
+                <span class="comment-role manager-role-badge">Manager</span>
+              </div>
+              <p class="comment-text">{{ c.comment }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="detail-section"
+          *ngIf="getTravelAdminDocuments(selectedRequest).length > 0"
+        >
+          <h3>🎫 Your Travel Documents</h3>
+          <div class="docs-list">
+            <div
+              class="doc-item"
+              *ngFor="let doc of getTravelAdminDocuments(selectedRequest)"
+            >
+              <span class="doc-icon">
+                {{ doc.documentType === 'Flight Ticket' ? '✈' : '🏨' }}
+              </span>
+              <div>
+                <p class="doc-name">{{ doc.documentType }}</p>
+                <p class="doc-file">{{ doc.fileName }}</p>
+              </div>
+              <a
+              
+                [href]="'http://localhost:5000/uploads/' + doc.filePath"
+                target="_blank"
+                class="doc-view-btn"
+              >
+                View
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="no-updates"
+          *ngIf="
+            getManagerComments(selectedRequest).length === 0 &&
+            getTravelAdminDocuments(selectedRequest).length === 0
+          "
+        >
+          <p>📭 No updates from manager or travel admin yet.</p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

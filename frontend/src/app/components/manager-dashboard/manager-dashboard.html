@@ -1,0 +1,363 @@
+<div class="manager-dashboard">
+
+  <!-- Header -->
+
+  <div class="header">
+    <div class="header-left">
+      <div class="header-icon">👔</div>
+      <div>
+        <h1>Manager Dashboard</h1>
+        <p>Welcome, {{ loggedInUser?.firstName }} {{ loggedInUser?.lastName }}</p>
+      </div>
+    </div>
+    <button class="logout-btn" (click)="logout()">
+      Logout
+    </button>
+  </div>
+
+  <!-- Statistics -->
+
+  <div class="stats-container">
+
+    <div class="stat-card pending-card">
+      <div class="stat-icon">⏳</div>
+      <h2>{{ getPendingCount() }}</h2>
+      <p>Pending Approval</p>
+    </div>
+
+    <div class="stat-card approved-card">
+      <div class="stat-icon">✅</div>
+      <h2>{{ getApprovedCount() }}</h2>
+      <p>Approved</p>
+    </div>
+
+    <div class="stat-card rejected-card">
+      <div class="stat-icon">❌</div>
+      <h2>{{ getRejectedCount() }}</h2>
+      <p>Rejected</p>
+    </div>
+
+    <div class="stat-card returned-card">
+      <div class="stat-icon">↩️</div>
+      <h2>{{ getReturnedCount() }}</h2>
+      <p>Returned</p>
+    </div>
+
+  </div>
+
+  <!-- Request Table -->
+
+  <div class="table-card">
+
+    <div class="table-header">
+      <h2>📋 Travel Requests</h2>
+      <input
+        type="text"
+        placeholder="🔍 Search requests..."
+        [(ngModel)]="searchText"
+        (input)="searchRequests()"
+      />
+    </div>
+
+    <div *ngIf="loading" class="loading">
+      Loading Requests...
+    </div>
+
+    <div class="table-wrapper" *ngIf="!loading">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Request ID</th>
+            <th>Employee</th>
+            <th>Department</th>
+            <th>Project</th>
+            <th>Booking</th>
+            <th>Travel Type</th>
+            <th>Travel Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let request of filteredRequests">
+
+            <td>
+              <span class="id-badge">
+                {{ request.requestId }}
+              </span>
+            </td>
+
+            <td class="name-cell">
+              <div class="avatar">
+                {{ request.employeeName?.charAt(0) }}
+              </div>
+              {{ request.employeeName }}
+            </td>
+
+            <td>{{ request.department }}</td>
+
+            <td>{{ request.projectName }}</td>
+
+            <td>{{ request.bookingType }}</td>
+
+            <td>{{ request.travelType }}</td>
+
+            <td>
+              {{ request.travelDate | date: 'dd/MM/yyyy' }}
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="{
+                  'status-pending': request.status === 'Pending Manager Approval',
+                  'status-approved': request.status === 'Approved By Manager',
+                  'status-rejected': request.status === 'Rejected',
+                  'status-returned': request.status === 'Returned By Manager'
+                }"
+              >
+                {{ request.status }}
+              </span>
+            </td>
+
+            <td>
+              <button
+                class="view-btn"
+                (click)="openDetail(request)"
+              >
+                👁 Review
+              </button>
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+  <!-- Detail Modal -->
+
+  <div
+    class="modal-overlay"
+    *ngIf="showDetailModal"
+    (click)="closeDetail()"
+  >
+
+    <div
+      class="modal-card"
+      (click)="$event.stopPropagation()"
+    >
+
+      <div class="modal-header">
+        <div>
+          <h2>Travel Request Details</h2>
+          <p>{{ selectedRequest?.requestId }}</p>
+        </div>
+        <button
+          class="close-btn"
+          (click)="closeDetail()"
+        >
+          ✖
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- Employee Info -->
+
+        <div class="detail-section">
+          <h3>👤 Employee Information</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>Employee ID</label>
+              <span>{{ selectedRequest?.employeeId }}</span>
+            </div>
+            <div class="detail-item">
+              <label>Employee Name</label>
+              <span>{{ selectedRequest?.employeeName }}</span>
+            </div>
+            <div class="detail-item">
+              <label>Department</label>
+              <span>{{ selectedRequest?.department }}</span>
+            </div>
+            <div class="detail-item">
+              <label>Project Name</label>
+              <span>{{ selectedRequest?.projectName }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Travel Info -->
+
+        <div class="detail-section">
+          <h3>✈ Travel Information</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>Booking Type</label>
+              <span>{{ selectedRequest?.bookingType }}</span>
+            </div>
+            <div class="detail-item">
+              <label>Travel Type</label>
+              <span>{{ selectedRequest?.travelType }}</span>
+            </div>
+            <div class="detail-item">
+              <label>Travel Date</label>
+              <span>{{ selectedRequest?.travelDate | date: 'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="detail-item">
+              <label>Days Of Stay</label>
+              <span>{{ selectedRequest?.daysOfStay }}</span>
+            </div>
+            <div class="detail-item">
+              <label>Aadhar Number</label>
+              <span>{{ selectedRequest?.aadharNumber }}</span>
+            </div>
+            <div
+              class="detail-item"
+              *ngIf="selectedRequest?.travelType === 'International'"
+            >
+              <label>Passport Number</label>
+              <span>{{ selectedRequest?.passportNumber }}</span>
+            </div>
+            <div class="detail-item">
+              <label>Meal Required</label>
+              <span>{{ selectedRequest?.mealRequired || '—' }}</span>
+            </div>
+            <div class="detail-item">
+              <label>Meal Preference</label>
+              <span>{{ selectedRequest?.mealPreference || '—' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reason -->
+
+        <div class="detail-section">
+          <h3>📝 Reason For Travel</h3>
+          <p class="reason-text">
+            {{ selectedRequest?.reasonForTravel }}
+          </p>
+        </div>
+
+        <!-- Documents -->
+
+        <div
+          class="detail-section"
+          *ngIf="selectedRequest?.documents?.length > 0"
+        >
+          <h3>📎 Uploaded Documents</h3>
+          <div class="docs-list">
+            <div
+              class="doc-item"
+              *ngFor="let doc of selectedRequest?.documents"
+            >
+              <span class="doc-icon">📄</span>
+              <div>
+                <p class="doc-name">{{ doc.documentType }}</p>
+                <p class="doc-file">{{ doc.fileName }}</p>
+              </div>
+              <a
+              
+                [href]="'http://localhost:5000/uploads/' + doc.filePath"
+                target="_blank"
+                class="doc-view-btn"
+              >
+                View
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Previous Comments -->
+
+        <div
+          class="detail-section"
+          *ngIf="selectedRequest?.comments?.length > 0"
+        >
+          <h3>💬 Previous Comments</h3>
+          <div class="comments-list">
+            <div
+              class="comment-item"
+              *ngFor="let c of selectedRequest?.comments"
+            >
+              <div class="comment-header">
+                <span class="comment-by">{{ c.commentedBy }}</span>
+                <span class="comment-role">{{ c.role }}</span>
+              </div>
+              <p class="comment-text">{{ c.comment }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Section -->
+
+        <div class="detail-section" *ngIf="
+          selectedRequest?.status === 'Pending Manager Approval' ||
+          selectedRequest?.status === 'Returned By Travel Admin'
+        ">
+          <h3>⚡ Take Action</h3>
+
+          <div class="input-group">
+            <label>Add Comment (Required)</label>
+            <textarea
+              rows="3"
+              placeholder="Write your comment here..."
+              [(ngModel)]="actionForm.comment"
+            ></textarea>
+          </div>
+
+          <div class="action-buttons">
+
+            <button
+              class="approve-btn"
+              (click)="takeAction('Approve')"
+            >
+              ✅ Approve
+            </button>
+
+            <button
+              class="return-btn"
+              (click)="takeAction('Return')"
+            >
+              ↩️ Return
+            </button>
+
+            <button
+              class="reject-btn"
+              (click)="takeAction('Reject')"
+            >
+              ❌ Reject
+            </button>
+
+          </div>
+
+        </div>
+
+        <div
+          class="already-actioned"
+          *ngIf="
+            selectedRequest?.status !== 'Pending Manager Approval' &&
+            selectedRequest?.status !== 'Returned By Travel Admin'
+          "
+        >
+          <p>
+            This request has already been actioned.
+            Current Status: <strong>{{ selectedRequest?.status }}</strong>
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

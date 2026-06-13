@@ -1,0 +1,101 @@
+<div class="login-wrapper">
+
+  <!-- Left Panel -->
+  <div class="left-panel">
+
+    <div class="brand">
+      <div class="brand-icon">✈</div>
+      <h1>Travel Desk Portal</h1>
+      <p>Your complete business travel management solution</p>
+    </div>
+
+    <div class="features">
+      <div class="feature-item">
+        <span class="feature-icon">🗺️</span>
+        <div>
+          <h4>Smart Travel Requests</h4>
+          <p>Submit and track requests in real time</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">✅</span>
+        <div>
+          <h4>Quick Approvals</h4>
+          <p>Manager approvals with instant notifications</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">🎫</span>
+        <div>
+          <h4>Ticket Management</h4>
+          <p>Seamless flight and hotel booking</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right Panel -->
+  <div class="right-panel">
+
+    <div class="login-card">
+
+      <div class="login-header">
+        <div class="login-icon">✈</div>
+        <h2>Welcome Back</h2>
+        <p>Sign in to your account</p>
+      </div>
+
+      <div
+        *ngIf="errorMessage"
+        class="error-box"
+      >
+        ⚠ {{ errorMessage }}
+      </div>
+
+      <div class="input-group">
+        <label>Email Address</label>
+        <div class="input-wrapper">
+          <span class="input-icon">✉</span>
+          <input
+            type="email"
+            placeholder="Enter your email"
+            [(ngModel)]="email"
+          />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Password</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🔒</span>
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            placeholder="Enter your password"
+            [(ngModel)]="password"
+          />
+          <span
+            class="toggle-password"
+            (click)="togglePassword()"
+          >
+            {{ showPassword ? '🙈' : '👁' }}
+          </span>
+        </div>
+      </div>
+
+      <button
+        class="login-btn"
+        (click)="login()"
+      >
+        Sign In →
+      </button>
+
+      <p class="footer-note">
+        Secure login powered by Travel Desk Portal
+      </p>
+
+    </div>
+
+  </div>
+
+</div>

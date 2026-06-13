@@ -1,0 +1,454 @@
+<div class="dashboard-container">
+
+  <div class="header">
+    <div class="header-left">
+      <div class="header-icon">✈</div>
+      <div>
+        <h1>Travel Desk Admin</h1>
+        <p>Manage Employees, Managers and Travel Admins</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button
+        class="travel-requests-btn"
+        (click)="toggleTravelRequests()"
+      >
+        {{ showTravelRequests ? '👥 User Management' : '📋 Travel Requests' }}
+      </button>
+      <button class="logout-btn" (click)="logout()">
+        Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistics -->
+
+  <div class="stats-container">
+
+    <div class="stat-card total-card">
+      <div class="stat-icon">👥</div>
+      <h2>{{ getTotalUsers() }}</h2>
+      <p>Total Users</p>
+    </div>
+
+    <div class="stat-card employee-card">
+      <div class="stat-icon">🧑‍💼</div>
+      <h2>{{ getEmployees() }}</h2>
+      <p>Employees</p>
+    </div>
+
+    <div class="stat-card manager-card">
+      <div class="stat-icon">👔</div>
+      <h2>{{ getManagers() }}</h2>
+      <p>Managers</p>
+    </div>
+
+    <div class="stat-card travel-card">
+      <div class="stat-icon">🎫</div>
+      <h2>{{ getTravelAdmins() }}</h2>
+      <p>Travel Admins</p>
+    </div>
+
+  </div>
+
+  <!-- USER MANAGEMENT VIEW -->
+
+  <div *ngIf="!showTravelRequests">
+
+    <!-- User Form -->
+
+    <div class="form-card">
+
+      <div class="form-title">
+        <h2>
+          {{ isEditMode ? '✏️ Update User' : '➕ Add New User' }}
+        </h2>
+      </div>
+
+      <div class="form-grid">
+
+        <div class="input-group">
+          <label>First Name</label>
+          <input
+            type="text"
+            placeholder="Enter first name"
+            [(ngModel)]="userForm.firstName"
+          />
+        </div>
+
+        <div class="input-group">
+          <label>Last Name</label>
+          <input
+            type="text"
+            placeholder="Enter last name"
+            [(ngModel)]="userForm.lastName"
+          />
+        </div>
+
+        <div class="input-group">
+          <label>Role</label>
+          <select
+            [(ngModel)]="userForm.role"
+            (change)="onRoleChange()"
+          >
+            <option value="">Select Role</option>
+            <option value="Employee">Employee</option>
+            <option value="Manager">Manager</option>
+            <option value="TravelAdmin">Travel Admin</option>
+          </select>
+        </div>
+
+        <!-- Employee Department -->
+        <div
+          class="input-group"
+          *ngIf="userForm.role === 'Employee'"
+        >
+          <label>Department</label>
+          <select [(ngModel)]="userForm.department">
+            <option value="">Select Department</option>
+            <option
+              *ngFor="let dept of departments"
+              [value]="dept"
+            >
+              {{ dept }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Manager Department -->
+        <div
+          class="input-group"
+          *ngIf="userForm.role === 'Manager'"
+        >
+          <label>Department</label>
+          <select [(ngModel)]="userForm.department">
+            <option value="">Select Department</option>
+            <option
+              *ngFor="let dept of managerDepartments"
+              [value]="dept"
+            >
+              {{ dept }}
+            </option>
+          </select>
+        </div>
+
+        <!-- TravelAdmin Department -->
+        <div
+          class="input-group"
+          *ngIf="userForm.role === 'TravelAdmin'"
+        >
+          <label>Department</label>
+          <input
+            type="text"
+            [(ngModel)]="userForm.department"
+            readonly
+          />
+        </div>
+
+        <!-- No role selected -->
+        <div
+          class="input-group"
+          *ngIf="!userForm.role"
+        >
+          <label>Department</label>
+          <input
+            type="text"
+            placeholder="Select role first"
+            readonly
+          />
+        </div>
+
+        <div class="input-group">
+          <label>Email</label>
+          <input
+            type="email"
+            placeholder="Enter email address"
+            [(ngModel)]="userForm.email"
+          />
+        </div>
+
+        <div class="input-group" *ngIf="!isEditMode">
+          <label>Password</label>
+          <input
+            type="password"
+            placeholder="Enter password"
+            [(ngModel)]="userForm.password"
+          />
+        </div>
+
+        <!-- Manager Name for Manager role -->
+        <div
+          class="input-group"
+          *ngIf="userForm.role === 'Manager'"
+        >
+          <label>Reports To</label>
+          <input
+            type="text"
+            [(ngModel)]="userForm.managerName"
+            readonly
+          />
+        </div>
+
+        <!-- Manager Name for TravelAdmin role -->
+        <div
+          class="input-group"
+          *ngIf="userForm.role === 'TravelAdmin'"
+        >
+          <label>Reports To</label>
+          <input
+            type="text"
+            [(ngModel)]="userForm.managerName"
+            readonly
+          />
+        </div>
+
+        <!-- Manager Name for Employee role - dropdown -->
+        <div
+          class="input-group"
+          *ngIf="userForm.role === 'Employee'"
+        >
+          <label>Assign Manager</label>
+          <select [(ngModel)]="userForm.managerName">
+            <option value="">Select Manager</option>
+            <option
+              *ngFor="let mgr of managers"
+              [value]="mgr.firstName + ' ' + mgr.lastName"
+            >
+              {{ mgr.firstName }} {{ mgr.lastName }}
+            </option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="button-group">
+
+        <button
+          *ngIf="!isEditMode"
+          class="add-btn"
+          (click)="addUser()"
+        >
+          ➕ Add User
+        </button>
+
+        <button
+          *ngIf="isEditMode"
+          class="update-btn"
+          (click)="updateUser()"
+        >
+          ✔ Update User
+        </button>
+
+        <button
+          *ngIf="isEditMode"
+          class="cancel-btn"
+          (click)="cancelEdit()"
+        >
+          ✖ Cancel
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- User Table -->
+
+    <div class="table-card">
+
+      <div class="table-header">
+        <h2>👥 User Management</h2>
+        <input
+          type="text"
+          class="search-box"
+          placeholder="🔍 Search users..."
+          [(ngModel)]="searchText"
+          (keyup)="searchUsers()"
+        />
+      </div>
+
+      <div *ngIf="loading" class="loading-text">
+        Loading users...
+      </div>
+
+      <div class="table-wrapper" *ngIf="!loading">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Department</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Manager</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let user of filteredUsers">
+
+              <td>
+                <span class="id-badge">
+                  {{ user.employeeId }}
+                </span>
+              </td>
+
+              <td class="name-cell">
+                <div class="avatar">
+                  {{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}
+                </div>
+                {{ user.firstName }} {{ user.lastName }}
+              </td>
+
+              <td>{{ user.department }}</td>
+
+              <td class="email-cell">{{ user.email }}</td>
+
+              <td>
+                <span
+                  class="role-badge"
+                  [ngClass]="{
+                    'employee-role': user.role === 'Employee',
+                    'manager-role': user.role === 'Manager',
+                    'travel-role': user.role === 'TravelAdmin'
+                  }"
+                >
+                  {{ user.role === 'TravelAdmin' ? 'Travel Admin' : user.role }}
+                </span>
+              </td>
+
+              <td>{{ user.managerName || '—' }}</td>
+
+              <td>
+                <div class="actions">
+                  <button
+                    class="edit-btn"
+                    (click)="editUser(user)"
+                  >
+                    ✏️ Edit
+                  </button>
+                  <button
+                    class="delete-btn"
+                    (click)="deleteUser(user._id)"
+                  >
+                    🗑 Delete
+                  </button>
+                </div>
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- TRAVEL REQUESTS VIEW -->
+
+  <div *ngIf="showTravelRequests">
+
+    <div class="table-card">
+
+      <div class="table-header">
+        <h2>📋 All Travel Requests</h2>
+        <input
+          type="text"
+          class="search-box"
+          placeholder="🔍 Search by employee, project, status..."
+          [(ngModel)]="travelSearchText"
+          (keyup)="searchTravelRequests()"
+        />
+      </div>
+
+      <div *ngIf="travelRequestsLoading" class="loading-text">
+        Loading travel requests...
+      </div>
+
+      <div class="table-wrapper" *ngIf="!travelRequestsLoading">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Request ID</th>
+              <th>Employee</th>
+              <th>Department</th>
+              <th>Project</th>
+              <th>Manager</th>
+              <th>Booking</th>
+              <th>Travel Type</th>
+              <th>Travel Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr
+              *ngFor="let request of filteredTravelRequests"
+            >
+
+              <td>
+                <span class="id-badge">
+                  {{ request.requestId }}
+                </span>
+              </td>
+
+              <td class="name-cell">
+                <div class="avatar">
+                  {{ request.employeeName?.charAt(0) }}
+                </div>
+                {{ request.employeeName }}
+              </td>
+
+              <td>{{ request.department }}</td>
+
+              <td>{{ request.projectName }}</td>
+
+              <td>{{ request.managerName }}</td>
+
+              <td>{{ request.bookingType }}</td>
+
+              <td>{{ request.travelType }}</td>
+
+              <td>
+                {{ request.travelDate | date: 'dd/MM/yyyy' }}
+              </td>
+
+              <td>
+                <span
+                  class="status-badge"
+                  [ngClass]="{
+                    'status-pending': request.status?.includes('Pending'),
+                    'status-approved': request.status?.includes('Approved'),
+                    'status-rejected': request.status === 'Rejected',
+                    'status-returned': request.status?.includes('Returned'),
+                    'status-completed': request.status === 'Completed',
+                    'status-arranged': request.status === 'Travel Arranged'
+                  }"
+                >
+                  {{ request.status }}
+                </span>
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
